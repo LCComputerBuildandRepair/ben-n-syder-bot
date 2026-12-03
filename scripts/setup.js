@@ -26,6 +26,19 @@ client.once('ready', async () => {
   await guild.channels.fetch();
   const fake = { guild, options: { getString: () => mode }, reply: async (p) => show(p), editReply: async (p) => show(p) };
   await setup.execute(fake);
+  if (mode === 'all') {
+    // people already in the server shouldn't lose access: give them Member; the owner (Ben) gets Streamer
+    const member = db.roleId('member'), streamer = db.roleId('streamer');
+    let n = 0;
+    for (const m of guild.members.cache.values()) {
+      if (m.user.bot) continue;
+      if (member && !m.roles.cache.has(member)) { await m.roles.add(member, 'existing member').catch((e) => console.warn('member role', m.user.tag, e.message)); n++; }
+    }
+    const owner = await guild.fetchOwner().catch(() => null);
+    if (owner && streamer && !owner.roles.cache.has(streamer)) await owner.roles.add(streamer, 'server owner').catch((e) => console.warn('streamer role', e.message));
+    console.log(`
+Gave Member to ${n} existing member(s); Streamer to ${owner?.user.tag || '?'}`);
+  }
   db.flush();
   client.destroy();
   process.exit(0);
