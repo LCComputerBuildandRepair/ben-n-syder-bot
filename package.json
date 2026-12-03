@@ -1,0 +1,19 @@
+{
+  "name": "ben-n-syder-bot",
+  "version": "1.0.0",
+  "description": "All-in-one Discord bot for Ben N Syder's community: builds the server, runs it, and syncs with the website and Twitch.",
+  "main": "index.js",
+  "private": true,
+  "scripts": {
+    "start": "node index.js",
+    "deploy": "node src/deploy.js",
+    "avatar": "node src/set-avatar.js",
+    "check": "node scripts/check.js"
+  },
+  "engines": { "node": ">=18.17" },
+  "dependencies": {
+    "discord.js": "^14.16.3",
+    "dotenv": "^16.4.5"
+  },
+  "license": "UNLICENSED"
+}
