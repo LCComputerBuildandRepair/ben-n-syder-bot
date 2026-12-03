@@ -66,8 +66,7 @@ module.exports = {
         ? `Running **/setup mode:all** would create **${created}** things and keep **${kept}** of your existing channels (moved/renamed, history kept). Nothing gets deleted.`
         : `Created **${created}**, kept **${kept}**. Re-run any time; it only fixes what's missing.`;
       const full = !!process.env.SETUP_FULL; // set by scripts/setup.js so the terminal gets the whole list
-      const body = [head, '', ...log.slice(0, full ? 1e4 : 45)].join('
-').slice(0, full ? 1e6 : 4000);
+      const body = [head, '', ...log.slice(0, full ? 1e4 : 45)].join('\n').slice(0, full ? 1e6 : 4000);
       await interaction.editReply({ embeds: [E.ok(title, body).setFooter({ text: `${log.length} items${log.length > 45 ? ' (list trimmed)' : ''}` })] });
     } catch (err) {
       console.error('[setup]', err);
