@@ -64,10 +64,10 @@ const CATEGORIES = [
   {
     key: 'start', name: '📌 START HERE', visibility: 'public',
     channels: [
-      { key: 'welcome', name: '👋│welcome', readonly: true, aliases: ['welcome', 'welcomes', 'arrivals'] },
+      { key: 'welcome', name: '👋│welcome', readonly: true, aliases: ['welcome', 'welcomes', 'arrivals', 'welcome-rules'] },
       { key: 'rules', name: '📜│rules', readonly: true, aliases: ['rules', 'rules-and-info', 'server-rules'] },
       { key: 'announcements', name: '📣│announcements', type: 'announcement', readonly: true, aliases: ['announcements', 'announcement', 'news'] },
-      { key: 'live', name: '🔴│live-now', readonly: true, aliases: ['live', 'live-now', 'stream-alerts', 'going-live'] },
+      { key: 'live', name: '🔴│live-now', readonly: true, aliases: ['live', 'live-now', 'stream-alerts', 'going-live', 'twitch'] },
       { key: 'schedule', name: '📅│schedule', readonly: true, aliases: ['schedule', 'stream-schedule'] },
       { key: 'roles', name: '🎭│get-roles', readonly: true, visibility: 'member', aliases: ['roles', 'get-roles', 'self-roles', 'role-select'] },
     ],
@@ -75,12 +75,12 @@ const CATEGORIES = [
   {
     key: 'community', name: '💬 COMMUNITY', visibility: 'member',
     channels: [
-      { key: 'general', name: '💬│general', aliases: ['general', 'chat', 'general-chat', 'main-chat'] },
+      { key: 'general', name: '💬│general', aliases: ['general', 'chat', 'general-chat', 'main-chat', 'game-discussion'] },
       { key: 'intros', name: '🙋│introductions', aliases: ['introductions', 'intros', 'introduce-yourself'] },
       { key: 'clips', name: '🎬│clips', aliases: ['clips', 'highlights', 'clips-and-highlights'], topic: 'Post Twitch clips, TikToks or YouTube links. They show up on the website too.' },
       { key: 'memes', name: '😂│memes', aliases: ['memes', 'meme'] },
       { key: 'media', name: '📸│media', aliases: ['media', 'pics', 'pictures', 'setups'], topic: 'Setups, pets, screenshots, whatever.' },
-      { key: 'suggestions', name: '💡│suggestions', readonly: true, aliases: ['suggestions', 'ideas'], topic: 'Use /suggest or the form on the website. Vote with the buttons.' },
+      { key: 'suggestions', name: '💡│suggestions', readonly: true, aliases: ['suggestions', 'ideas', 'game-suggestions'], topic: 'Use /suggest or the form on the website. Vote with the buttons.' },
       { key: 'lfg', name: '🤝│looking-for-group', aliases: ['lfg', 'looking-for-group', 'lfg-chat'], topic: 'Use /lfg to find people to play with.' },
       { key: 'commands', name: '🤖│bot-commands', aliases: ['bot-commands', 'commands', 'bots', 'bot-spam'] },
     ],
@@ -90,7 +90,7 @@ const CATEGORIES = [
     channels: [
       { key: 'streamchat', name: '📺│stream-chat', aliases: ['stream-chat', 'stream'], topic: 'Talk about the stream while it\'s on.' },
       { key: 'giveaways', name: '🎁│giveaways', readonly: true, aliases: ['giveaways', 'giveaway'] },
-      { key: 'creators', name: '🎥│creator-corner', aliases: ['self-promo', 'promo', 'creator-corner', 'content-creators'], topic: 'The one place you can share your own channel or content.' },
+      { key: 'creators', name: '🎥│creator-corner', aliases: ['self-promo', 'promo', 'creator-corner', 'content-creators', 'share-your-stream'], topic: 'The one place you can share your own channel or content.' },
     ],
   },
   {
@@ -106,7 +106,7 @@ const CATEGORIES = [
   {
     key: 'voice', name: '🔊 VOICE', visibility: 'member',
     channels: [
-      { key: 'vc_hangout', name: '🛋️ Hangout', type: 'voice', aliases: ['general', 'hangout', 'lounge', 'General'] },
+      { key: 'vc_hangout', name: '🛋️ Hangout', type: 'voice', aliases: ['general', 'hangout', 'lounge', 'General', 'lobby'] },
       { key: 'vc_gaming1', name: '🎮 Gaming 1', type: 'voice' },
       { key: 'vc_gaming2', name: '🎮 Gaming 2', type: 'voice' },
       { key: 'vc_watch', name: '📺 Watch Party', type: 'voice' },
