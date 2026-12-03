@@ -2,7 +2,7 @@
 const path = require('path');
 const fs = require('fs');
 const {
-  SlashCommandBuilder, PermissionFlagsBits, ChannelType, AutoModerationRuleTriggerType,
+  SlashCommandBuilder, PermissionFlagsBits, PermissionsBitField, ChannelType, AutoModerationRuleTriggerType,
   AutoModerationRuleKeywordPresetType, AutoModerationActionType, AutoModerationRuleEventType,
 } = require('discord.js');
 const db = require('../database');
@@ -14,6 +14,11 @@ const { ALL_ROLES, ROLES, CATEGORIES } = require('../structure');
 const config = require('../config');
 
 const P = PermissionFlagsBits;
+// what /setup needs. Administrator covers everything, but a server co-admin can't grant that,
+// so the bot works with a role that has these instead.
+const NEEDED = [P.ManageRoles, P.ManageChannels, P.ManageGuild, P.ModerateMembers, P.KickMembers, P.BanMembers, P.ManageMessages];
+/** Discord refuses to give out permissions the bot doesn't have itself, so drop those. */
+const grantable = (guild, perms) => perms.filter((p) => guild.members.me.permissions.has(p));
 const TYPES = { text: ChannelType.GuildText, voice: ChannelType.GuildVoice, announcement: ChannelType.GuildAnnouncement };
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -28,7 +33,7 @@ module.exports = {
       { name: 'channels only', value: 'channels' },
       { name: 'panels only', value: 'panels' },
     ))
-    .setDefaultMemberPermissions(P.Administrator),
+    .setDefaultMemberPermissions(P.ManageGuild),
 
   async execute(interaction) {
     const mode = interaction.options.getString('mode') || 'preview';
@@ -39,8 +44,10 @@ module.exports = {
     const dry = mode === 'preview';
     try {
       const me = guild.members.me;
-      if (!dry && !me.permissions.has(P.Administrator)) {
-        return interaction.editReply({ embeds: [E.err('I need Administrator', 'Give my role Administrator and drag it to the **top** of the role list, then run this again.')] });
+      const missing = NEEDED.filter((p) => !me.permissions.has(p));
+      if (!dry && missing.length) {
+        return interaction.editReply({ embeds: [E.err('I need more permissions', `My role is missing: **${new PermissionsBitField(missing).toArray().join(', ')}**.
+Give my role those (or Administrator) and put it as high as you can in the role list, then run this again.`)] });
       }
       if (dry || mode === 'all' || mode === 'roles') await buildRoles(guild, log, dry);
       if (dry || mode === 'all' || mode === 'channels') await buildChannels(guild, log, dry);
@@ -83,7 +90,11 @@ async function buildRoles(guild, log, dry) {
     if (!role) {
       log.push(`➕ Role **${def.name}**`);
       if (dry) continue;
-      const permissions = def.admin ? [P.Administrator] : (def.perms || []).map((p) => P[p]).filter(Boolean);
+      const me = guild.members.me.permissions;
+      // Streamer = full control. Without Administrator ourselves, give it everything we have.
+      const permissions = def.admin
+        ? (me.has(P.Administrator) ? [P.Administrator] : me.bitfield)
+        : grantable(guild, (def.perms || []).map((p) => P[p]).filter(Boolean));
       role = await guild.roles.create({
         name: def.name, colors: def.color ? { primaryColor: def.color } : undefined,
         hoist: !!def.hoist, mentionable: def.mentionable ?? false, permissions, reason: 'setup',
@@ -127,7 +138,8 @@ function overwrites(guild, def, catVis) {
   }
   for (const id of staff) ow.push({ id, allow: [...VIEW, ...SEND, P.Speak, P.ManageMessages, P.ManageThreads] });
   ow.push({ id: bot, allow: [...VIEW, ...SEND, P.ManageChannels, P.ManageMessages, P.EmbedLinks, P.AttachFiles] });
-  return ow;
+  if (guild.members.me.permissions.has(P.Administrator)) return ow;
+  return ow.map((o) => ({ ...o, allow: grantable(guild, o.allow || []), deny: grantable(guild, o.deny || []) }));
 }
 
 // ── channels ─────────────────────────────────────────────────────────────────
